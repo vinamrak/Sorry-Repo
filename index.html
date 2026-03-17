@@ -6,7 +6,7 @@
   <title>Sorry Prishi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -15,10 +15,12 @@
     }
 
     :root {
-      --ink: #1a1a1a;
-      --paper: #f5f0e8;
-      --accent: #c45c3e;
-      --muted: #8b7355;
+      --phosphor: #33ff33;
+      --phosphor-dim: #22aa22;
+      --screen: #0a0f0a;
+      --border-light: #808080;
+      --border-dark: #000000;
+      --title-bar: #000080;
     }
 
     html, body {
@@ -27,136 +29,116 @@
     }
 
     body {
-      font-family: 'Outfit', sans-serif;
-      background: var(--paper);
-      color: var(--ink);
+      font-family: 'VT323', monospace;
+      background: #000;
+      color: var(--phosphor);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2rem;
+      padding: 1rem;
       position: relative;
     }
 
-    /* Subtle grain overlay */
+    /* CRT scanlines */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Screen glow / flicker */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 20, 0, 0.03) 100%);
       pointer-events: none;
       z-index: 1;
     }
 
-    .container {
+    /* Window frame - Windows 95 style */
+    .window {
       position: relative;
       z-index: 2;
-      text-align: center;
+      background: var(--screen);
+      border: 3px solid;
+      border-color: var(--border-light) var(--border-dark) var(--border-dark) var(--border-light);
+      box-shadow:
+        inset 2px 2px 0 var(--border-light),
+        inset -2px -2px 0 #404040,
+        4px 4px 0 rgba(0, 0, 0, 0.5);
+      padding: 0;
+      min-width: 320px;
       max-width: 90vw;
     }
 
+    /* Title bar */
+    .title-bar {
+      background: var(--title-bar);
+      color: #fff;
+      padding: 4px 8px;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .content {
+      padding: 2rem 2.5rem;
+      text-align: center;
+    }
+
     .word-sorry {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2.5rem, 8vw, 4.5rem);
-      font-weight: 400;
-      letter-spacing: 0.35em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.25rem;
-      opacity: 0;
-      animation: fadeUp 1s ease 0.2s forwards;
+      font-size: clamp(2rem, 6vw, 3rem);
+      color: var(--phosphor-dim);
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 10px var(--phosphor-dim);
     }
 
     .word-prishi {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(4rem, 18vw, 11rem);
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink);
-      line-height: 0.95;
-      opacity: 0;
-      animation: fadeUp 1s ease 0.5s forwards;
-      position: relative;
-      display: inline-block;
+      font-size: clamp(3.5rem, 14vw, 8rem);
+      color: var(--phosphor);
+      line-height: 1;
+      text-shadow: 0 0 15px var(--phosphor);
+      letter-spacing: 0.05em;
     }
 
-    .word-prishi::after {
-      content: '';
-      position: absolute;
-      bottom: -8px;
-      left: 50%;
-      transform: translateX(-50%) scaleX(0);
-      width: 60%;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      animation: lineReveal 0.8s ease 1.2s forwards;
+    .cursor {
+      display: inline-block;
+      width: 0.5em;
+      height: 1em;
+      background: var(--phosphor);
+      margin-left: 2px;
+      vertical-align: -0.15em;
+      animation: blink 1s step-end infinite;
     }
 
     .subtitle {
-      font-family: 'Outfit', sans-serif;
-      font-weight: 300;
-      font-size: clamp(0.85rem, 2vw, 1rem);
-      letter-spacing: 0.4em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-top: 2.5rem;
-      opacity: 0;
-      animation: fadeUp 0.8s ease 1s forwards;
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      color: var(--phosphor-dim);
+      margin-top: 1.5rem;
     }
 
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes lineReveal {
-      to {
-        transform: translateX(-50%) scaleX(1);
-      }
-    }
-
-    /* Decorative corner */
-    .corner {
-      position: fixed;
-      width: 80px;
-      height: 80px;
-      border-color: var(--accent);
-      border-style: solid;
-      border-width: 0;
-      opacity: 0.2;
-      z-index: 0;
-    }
-
-    .corner-tl {
-      top: 24px;
-      left: 24px;
-      border-top-width: 2px;
-      border-left-width: 2px;
-    }
-
-    .corner-br {
-      bottom: 24px;
-      right: 24px;
-      border-bottom-width: 2px;
-      border-right-width: 2px;
+    @keyframes blink {
+      50% { opacity: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="corner corner-tl"></div>
-  <div class="corner corner-br"></div>
-
-  <div class="container">
-    <p class="word-sorry">Sorry</p>
-    <h1 class="word-prishi">Prishi</h1>
-    <p class="subtitle">With love</p>
+  <div class="window">
+    <div class="title-bar">C:\SORRY_PRISHI\index.txt</div>
+    <div class="content">
+      <p class="word-sorry">SORRY</p>
+      <h1 class="word-prishi">PRISHI<span class="cursor"></span></h1>
+      <p class="subtitle">>&gt; with_love.exe</p>
+    </div>
   </div>
 </body>
 </html>
